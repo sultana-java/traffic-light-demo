@@ -4,6 +4,8 @@ import com.example.traffic_light_demo.dto.StateChange;
 import com.example.traffic_light_demo.model.Direction;
 import com.example.traffic_light_demo.model.LightState;
 import com.example.traffic_light_demo.service.TrafficService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,30 +21,56 @@ public class TrafficController {
         this.trafficService = trafficService;
     }
 
+    /**
+     * Apply new traffic light states
+     */
     @PostMapping("/state")
-    public void updateState(@RequestBody Map<Direction, LightState> newState) {
+    public ResponseEntity<String> updateState(
+            @RequestBody Map<Direction, LightState> newState) {
+
+        if (newState == null || newState.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Traffic state cannot be null or empty");
+        }
+
         trafficService.applyState(newState);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body("Traffic state updated successfully");
     }
 
+    /**
+     * Get current traffic light state
+     */
     @GetMapping("/state")
-    public Map<Direction, LightState> getCurrentState() {
-        return trafficService.getCurrentState();
+    public ResponseEntity<Map<Direction, LightState>> getCurrentState() {
+        return ResponseEntity.ok(trafficService.getCurrentState());
     }
 
+    /**
+     * Pause traffic system
+     */
     @PostMapping("/pause")
-    public void pause() {
+    public ResponseEntity<String> pause() {
         trafficService.pause();
+        return ResponseEntity.ok("Traffic system paused");
     }
 
+    /**
+     * Resume traffic system
+     */
     @PostMapping("/resume")
-    public void resume() {
+    public ResponseEntity<String> resume() {
         trafficService.resume();
+        return ResponseEntity.ok("Traffic system resumed");
     }
 
+    /**
+     * Get traffic state change history
+     */
     @GetMapping("/history")
-    public List<StateChange> history() {
-        return trafficService.getHistory();
+    public ResponseEntity<List<StateChange>> history() {
+        return ResponseEntity.ok(trafficService.getHistory());
     }
-
-
 }
