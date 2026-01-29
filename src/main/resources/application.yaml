@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: traffic-light-demo
+
+server:
+  port: 8088
